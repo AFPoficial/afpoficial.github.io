@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomic Factory Productions</title>
+<meta name="description" content="Escucha lo último de Atomic Factory Productions, Grinders, Jhota y CRT.">
+<meta name="theme-color" content="#0b0b0f">
+<link rel="icon" href="isotipo_afp_blanco.png">
+<style>
+@font-face{font-family:Goldman;src:url(fuentes/Goldman-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:"Barlow Condensed";src:url(fuentes/BarlowCondensed-ExtraBold.ttf);font-weight:800;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{background:#0b0b0f;color:#fff;font:800 1.375rem/1.2 "Barlow Condensed",Arial Narrow,Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:4px solid #fff;outline-offset:3px}
+ul{list-style:none;padding:0}
+.estreno{background:var(--color,#0b0b0f)}
+.estreno-caja{max-width:68rem;margin:auto}
+.portada{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.ficha{padding:0 1.25rem 2.5rem}
+h1{font:700 clamp(3.5rem,19vw,7rem)/.9 Goldman,Arial Black,sans-serif;color:#ffd400;margin-top:-.45em;position:relative;overflow-wrap:anywhere}
+.artistas-tema{font-size:1.75rem;margin:.75rem 0 1.5rem}
+.tiendas{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.tiendas li:last-child:nth-child(odd){grid-column:1/-1}
+.tiendas a{display:flex;align-items:center;min-height:4rem;padding:.75rem 1rem;background:#0b0b0f}
+.tiendas a:hover{background:#ffd400;color:#0b0b0f}
+.perfiles{max-width:68rem;margin:auto;padding:2.5rem 1.25rem}
+h2{font-size:1.75rem;line-height:1.1;margin-bottom:.75rem}
+.perfiles li>*{display:block;padding:.3rem 0;font:700 clamp(2.5rem,12vw,5rem)/1.1 Goldman,Arial Black,sans-serif}
+.perfiles span{color:#8a8a94}
+.perfiles a:hover{color:#ffd400}
+footer{max-width:68rem;margin:auto;padding:1rem 1.25rem 3rem}
+footer img{width:11rem;height:auto;display:block}
+@media(min-width:48rem){
+  .estreno-caja{display:grid;grid-template-columns:1fr 1fr;align-items:end;padding:2.5rem 1.25rem}
+  .ficha{padding:0}
+  h1{font-size:clamp(4rem,10vw,7rem);margin:0 0 0 -.6em}
+  .artistas-tema,.tiendas{margin-left:1.5rem}
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="estreno"><div class="estreno-caja">
+    <img class="portada" alt="">
+    <div class="ficha"><h1></h1><p class="artistas-tema"></p><ul class="tiendas"></ul></div>
+  </div></section>
+  <section class="perfiles"><h2>Síguenos en Spotify</h2><ul></ul></section>
+</main>
+<footer><img src="horizontal_afp_blanco.png" width="1122" height="281" alt="Atomic Factory Productions"></footer>
+<noscript>Activa JavaScript para ver los enlaces.</noscript>
+<script src="datos.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const ultimo = (lista, ahora) => lista
+  .filter(l => new Date(l.estreno) <= ahora)
+  .sort((a, b) => new Date(b.estreno) - new Date(a.estreno))[0];
+
+function fila(texto, url) {
+  const li = document.createElement("li");
+  const e = document.createElement(url ? "a" : "span");
+  e.textContent = texto;
+  if (url) e.href = url;
+  li.append(e);
+  return li;
+}
+
+const l = ultimo(LANZAMIENTOS, new Date());
+if (l) {
+  $(".estreno").style.setProperty("--color", l.color);
+  $(".portada").src = l.portada;
+  $(".portada").alt = `Portada de ${l.titulo}`;
+  $("h1").textContent = l.titulo;
+  $(".artistas-tema").textContent = l.artistas;
+  $(".tiendas").append(...Object.entries(l.enlaces).filter(([, u]) => u).map(([t, u]) => fila(t, u)));
+} else $(".estreno").remove();
+$(".perfiles ul").append(...ARTISTAS.map(a => fila(a.nombre, a.spotify)));
+
+// Prueba: abre la página con #prueba y mira la consola.
+if (location.hash === "#prueba") {
+  const t = [{ titulo: "viejo", estreno: "2026-01-01" }, { titulo: "futuro", estreno: "2027-01-01" }, { titulo: "nuevo", estreno: "2026-06-01" }];
+  const ok = ultimo(t, new Date("2026-12-01")).titulo === "nuevo" && ultimo(t, new Date("2027-02-01")).titulo === "futuro" && !ultimo(t, new Date("2025-01-01"));
+  console.log(ok ? "PRUEBA OK" : "PRUEBA FALLA");
+}
+</script>
+</body>
+</html>
